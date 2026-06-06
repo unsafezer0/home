@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Unsafe0Server — Personal file server with a modern interface" />
+  <title>Unsafe0Server</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M10 7h7l4 4v14H10V7Z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M17 7v5h4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+
+<body class="dark-mode">
+  <div class="app">
+    <div class="login-overlay hidden" id="loginOverlay">
+      <form class="login-card" id="loginForm">
+        <div class="login-title">Unsafe0Server</div>
+        <div class="login-sub">Sign in to access your files</div>
+        <input class="login-input" id="loginUsername" type="text" placeholder="Username" autocomplete="username" />
+        <input class="login-input" id="loginPassword" type="password" placeholder="Password"
+          autocomplete="current-password" />
+        <div class="login-error" id="loginError"></div>
+        <button class="login-btn" type="submit">Sign in</button>
+      </form>
+    </div>
+    <header class="toolbar">
+      <div class="toolbar-left">
+        <div class="toolbar-title">
+          unsafe0server
+        </div>
+      </div>
+      <div class="toolbar-right">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10.5 18a7.5 7.5 0 1 1 5.3-12.8 7.5 7.5 0 0 1-5.3 12.8Zm5.3-2.2L21 21" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <input class="search-input" type="text" id="searchInput" placeholder="Search files…" />
+        </div>
+        <button id="uploadButton" class="toolbar-button primary" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16">
+            <path d="M12 16V3m0 0l4 4m-4-4L8 7M5 20h14" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Upload
+        </button>
+        <button id="dashboardToggle" class="toolbar-button" type="button" title="Dashboard">
+          <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M4 4h7v7H4V4Zm9 0h7v4h-7V4ZM4 13h7v7H4v-7Zm9 6h7v-7h-7v7Z" fill="none"
+              stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+          Dashboard
+        </button>
+        <button id="themeToggle" class="toolbar-button ghost icon-only" type="button" title="Toggle theme"
+          aria-pressed="false">
+          <svg class="icon" id="themeIcon" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+      <input type="file" id="fileInput" name="file" multiple hidden />
+    </header>
+    <div class="layout">
+      <main class="main" id="mainArea">
+        <div class="pathbar">
+          <div class="pathbar-nav">
+            <button id="backButton" class="pathbar-button" type="button" title="Back" aria-label="Back">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button id="forwardButton" class="pathbar-button" type="button" title="Forward" aria-label="Forward">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+          <nav class="breadcrumb" id="breadcrumb"></nav>
+          <input class="path-input hidden" id="pathInput" type="text" spellcheck="false" />
+        </div>
+        <div class="content-head">
+          <div>
+            <h1 class="page-title" id="pageTitle">Files</h1>
+            <p class="page-subtitle" id="pageSubtitle">0 items</p>
+          </div>
+          <div class="content-controls">
+            <div class="layout-toggle" id="layoutToggle">
+              <button class="layout-btn active" id="gridViewBtn" type="button" title="Grid view" aria-label="Grid view">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm10 0h8v8h-8v-8Z" fill="none"
+                    stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button class="layout-btn" id="compactViewBtn" type="button" title="List view" aria-label="List view">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="custom-dropdown" id="sortDropdown">
+              <button class="dropdown-trigger" type="button" id="sortTrigger">
+                <span id="sortLabel">Name A–Z</span>
+                <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </button>
+              <div class="dropdown-menu hidden" id="sortMenu">
+                <button class="dropdown-item active" data-sort="name-asc" type="button">Name A–Z</button>
+                <button class="dropdown-item" data-sort="name-desc" type="button">Name Z–A</button>
+                <div class="dropdown-sep"></div>
+                <button class="dropdown-item" data-sort="date-newest" type="button">Newest first</button>
+                <button class="dropdown-item" data-sort="date-oldest" type="button">Oldest first</button>
+                <div class="dropdown-sep"></div>
+                <button class="dropdown-item" data-sort="size-largest" type="button">Largest first</button>
+                <button class="dropdown-item" data-sort="size-smallest" type="button">Smallest first</button>
+              </div>
+            </div>
+            <button class="compact-action" id="newFolderButton" type="button">
+              <svg class="btn-icon" viewBox="0 0 24 24" width="14" height="14">
+                <path d="M12 5v14m-7-7h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              New folder
+            </button>
+          </div>
+        </div>
+        <div class="drop-zone hidden" id="dropZone">
+          <div class="drop-zone-inner">
+            <svg viewBox="0 0 24 24" width="48" height="48">
+              <path d="M12 16V3m0 0l4 4m-4-4L8 7M5 20h14" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <strong>Drop files here to upload</strong>
+            <span>Files will be uploaded to the current folder</span>
+          </div>
+        </div>
+        <ul class="file-list" id="list"></ul>
+      </main>
+    </div>
+    <section class="preview-dock hidden" id="previewDock" aria-live="polite">
+      <div class="preview-head">
+        <div class="preview-title" id="previewTitle">preview</div>
+        <div class="preview-actions">
+          <button class="preview-btn icon-btn hidden" id="previewZoomOut" type="button" aria-label="Zoom out"
+            title="Zoom out">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="preview-btn icon-btn hidden" id="previewZoomIn" type="button" aria-label="Zoom in"
+            title="Zoom in">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="preview-btn icon-btn" id="previewDownload" type="button" aria-label="Download">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v11m0 0l4-4m-4 4l-4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="square" stroke-linejoin="miter" />
+            </svg>
+          </button>
+          <button class="preview-btn icon-btn ghost" id="previewClose" type="button" aria-label="Close">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6l-12 12" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="preview-body" id="previewContent">
+        <div class="preview-empty">Select a file to preview</div>
+      </div>
+    </section>
+    <section class="dashboard-dock hidden" id="dashboardDock" aria-live="polite">
+      <div class="dashboard-head">
+        <div class="dashboard-title">Dashboard</div>
+        <div class="dashboard-actions">
+          <button class="preview-btn" id="dashboardRefresh" type="button">Refresh</button>
+          <button class="preview-btn icon-btn ghost" id="dashboardClose" type="button" aria-label="Close">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6l-12 12" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="dashboard-body">
+        <div class="dashboard-metrics">
+          <div class="metric-card">
+            <div class="metric-label">Total size</div>
+            <div class="metric-value" id="dashboardTotalSize">0 B</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Files</div>
+            <div class="metric-value" id="dashboardFileCount">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Folders</div>
+            <div class="metric-value" id="dashboardFolderCount">0</div>
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="dashboard-panel">
+            <div class="panel-title">Recent activity</div>
+            <div class="panel-list" id="dashboardRecent"></div>
+          </div>
+          <div class="dashboard-panel">
+            <div class="panel-title">Top viewed</div>
+            <div class="panel-list" id="dashboardTop"></div>
+          </div>
+          <div class="dashboard-panel">
+            <div class="panel-title">Storage by type</div>
+            <div class="panel-list" id="dashboardTypes"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="context-menu hidden" id="contextMenuFile">
+      <button class="menu-item" data-action="preview" type="button">
+        <svg class="menu-icon" viewBox="0 0 24 24">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12Z" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+        </svg>
+        Preview
+      </button>
+      <button class="menu-item" data-action="download" type="button">
+        <svg class="menu-icon" viewBox="0 0 24 24">
+          <path d="M12 3v11m0 0l4-4m-4 4l-4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Download
+      </button>
+      <div class="menu-sep"></div>
+      <button class="menu-item" data-action="rename" type="button">
+        <svg class="menu-icon" viewBox="0 0 24 24">
+          <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" fill="none" stroke="currentColor"
+            stroke-width="1.8" />
+        </svg>
+        Rename
+      </button>
+      <button class="menu-item danger" data-action="delete" type="button">
+        <svg class="menu-icon" viewBox="0 0 24 24">
+          <path d="M3 6h18M8 6V4h8v2m-7 3v7m4-7v7M5 6l1 14h12l1-14" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Delete
+      </button>
+    </div>
+    <div class="context-menu hidden" id="contextMenuEmpty">
+      <button class="menu-item" data-action="upload" type="button">
+        <svg class="menu-icon" viewBox="0 0 24 24">
+          <path d="M12 16V3m0 0l4 4m-4-4L8 7M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Upload
+      </button>
+      <div class="menu-sep"></div>
+      <button class="menu-item" data-action="mkdir" type="button">
+        <svg class="menu-icon" viewBox="0 0 24 24">
+          <path d="M12 5v14m-7-7h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        New Folder
+      </button>
+    </div>
+    <div class="modal hidden" id="modal">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-title" id="modalTitle">Action</div>
+        <div class="modal-body" id="modalBody"></div>
+        <input class="modal-input hidden" id="modalInput" type="text" />
+        <div class="modal-actions">
+          <button class="modal-btn ghost" id="modalCancel" type="button">Cancel</button>
+          <button class="modal-btn" id="modalOk" type="button">OK</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+
+</html>
